@@ -10,10 +10,17 @@ namespace REALDRIVE8D.Vehicles
         [SerializeField] private TransmissionController transmission;
 
         [Header("Mobile Inputs")]
-        [SerializeField, Range(-1f, 1f)] private float steering;
-        [SerializeField, Range(0f, 1f)] private float accelerator;
-        [SerializeField, Range(0f, 1f)] private float brake;
-        [SerializeField, Range(0f, 1f)] private float clutch = 1f;
+        [SerializeField, Range(-1f, 1f)]
+        private float steering;
+
+        [SerializeField, Range(0f, 1f)]
+        private float accelerator;
+
+        [SerializeField, Range(0f, 1f)]
+        private float brake;
+
+        [SerializeField, Range(0f, 1f)]
+        private float clutch = 1f;
 
         private bool handbrake;
 
@@ -26,7 +33,10 @@ namespace REALDRIVE8D.Vehicles
         public void SetAccelerator(float value)
         {
             accelerator = Mathf.Clamp01(value);
-            transmission.SetThrottle(accelerator);
+
+            if (transmission != null)
+                transmission.SetThrottle(accelerator);
+
             UpdateVehicle();
         }
 
@@ -39,33 +49,43 @@ namespace REALDRIVE8D.Vehicles
         public void SetClutch(float value)
         {
             clutch = Mathf.Clamp01(value);
-            transmission.SetClutch(clutch);
+
+            if (transmission != null)
+                transmission.SetClutch(clutch);
+
             UpdateVehicle();
         }
 
         public void SetHandbrake(bool active)
         {
             handbrake = active;
-            vehicle.SetHandbrake(active);
+
+            if (vehicle != null)
+                vehicle.SetHandbrake(active);
         }
 
         public void SelectGear(int gear)
         {
+            if (transmission == null) return;
+
             if (transmission.SelectGear(gear))
                 UpdateVehicle();
         }
 
-private void Update()
-{
-    if (transmission == null) return;
+        private void Update()
+        {
+            if (transmission == null) return;
 
-    float engineLoad = accelerator * (1f - clutch);
+            float engineLoad = accelerator *
+                               transmission.ClutchEngagement;
 
-    transmission.SimulateEngine(
-        Time.deltaTime,
-        engineLoad
-    );
-}
+            transmission.SimulateEngine(
+                Time.deltaTime,
+                engineLoad
+            );
+
+            UpdateVehicle();
+        }
 
         private void UpdateVehicle()
         {
@@ -76,14 +96,23 @@ private void Update()
             vehicle.SetBrakeInput(brake);
 
             bool inGear = transmission.Gear != 0;
-bool clutchReleased = clutch < 0.95f;
-bool engineRunning = !transmission.IsStalled;
+            bool engineRunning = !transmission.IsStalled;
 
-float usableThrottle =
-    inGear && engineRunning
-    ? accelerator * transmission.ClutchEngagement
-    : 0f;
+            float clutchEngagement =
+                transmission.ClutchEngagement;
+
+            float usableThrottle =
+                inGear && engineRunning
+                ? accelerator * clutchEngagement
+                : 0f;
+
+            float engineBraking =
+                inGear && engineRunning
+                ? (1f - accelerator) * clutchEngagement
+                : 0f;
+
             vehicle.SetThrottleInput(usableThrottle);
+            vehicle.SetEngineBraking(engineBraking);
             vehicle.SetReverse(transmission.Gear == -1);
         }
     }
