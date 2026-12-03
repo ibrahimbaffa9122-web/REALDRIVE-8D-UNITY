@@ -20,12 +20,18 @@ namespace REALDRIVE8D.Vehicles
         private float bitePoint = 0.55f;
 
         [Header("Engine")]
-        [SerializeField] private float engineRpm = 900f;
+        [SerializeField] private float engineRpm = 0f;
+
+        private bool ignitionOn;
+        private bool engineRunning;
 
         public float ClutchInput => clutchInput;
         public float ThrottleInput => throttleInput;
         public int Gear => gear;
         public float EngineRpm => engineRpm;
+
+        public bool IgnitionOn => ignitionOn;
+        public bool IsEngineRunning => engineRunning;
         public bool IsStalled { get; private set; }
 
         public float ClutchEngagement
@@ -50,6 +56,39 @@ namespace REALDRIVE8D.Vehicles
             throttleInput = Mathf.Clamp01(value);
         }
 
+        public void SetIgnition(bool on)
+        {
+            ignitionOn = on;
+
+            if (!ignitionOn)
+                StopEngine();
+        }
+
+        public bool StartEngine()
+        {
+            if (!ignitionOn)
+                return false;
+
+            if (gear != 0)
+                return false;
+
+            if (clutchInput < 0.8f)
+                return false;
+
+            engineRunning = true;
+            IsStalled = false;
+            engineRpm = 900f;
+
+            return true;
+        }
+
+        public void StopEngine()
+        {
+            engineRunning = false;
+            IsStalled = false;
+            engineRpm = 0f;
+        }
+
         public bool SelectGear(int requestedGear)
         {
             if (requestedGear < -1 || requestedGear > 6)
@@ -64,18 +103,10 @@ namespace REALDRIVE8D.Vehicles
 
         public void SimulateEngine(float deltaTime, float load)
         {
-            if (IsStalled)
+            if (!engineRunning)
             {
-                if (clutchInput > 0.8f)
-                {
-                    IsStalled = false;
-                    engineRpm = 900f;
-                }
-                else
-                {
-                    engineRpm = 0f;
-                    return;
-                }
+                engineRpm = 0f;
+                return;
             }
 
             float targetRpm = 850f +
@@ -93,6 +124,7 @@ namespace REALDRIVE8D.Vehicles
                 throttleInput < 0.08f &&
                 engineRpm < 650f)
             {
+                engineRunning = false;
                 IsStalled = true;
                 engineRpm = 0f;
             }
