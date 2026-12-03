@@ -18,12 +18,26 @@ namespace REALDRIVE8D.Vehicles
             {
                 drivingControls.StopEngine();
                 drivingControls.SetIgnition(false);
+                return;
             }
-            else
+
+            if (drivingControls.IsEngineStalled())
             {
                 drivingControls.SetIgnition(true);
                 drivingControls.StartEngine();
+                return;
             }
+
+            // If ignition is already on after a failed start,
+            // the next press switches it off.
+            if (drivingControls.IsIgnitionOn())
+            {
+                drivingControls.SetIgnition(false);
+                return;
+            }
+
+            drivingControls.SetIgnition(true);
+            drivingControls.StartEngine();
         }
     }
 }
