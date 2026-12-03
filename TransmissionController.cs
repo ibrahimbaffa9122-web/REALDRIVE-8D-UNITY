@@ -92,7 +92,6 @@ namespace REALDRIVE8D.Vehicles
             if (requestedGear < -1 || requestedGear > 6)
                 return false;
 
-            // Require clutch fully pressed.
             if (clutchInput < 0.8f)
                 return false;
 
@@ -100,7 +99,25 @@ namespace REALDRIVE8D.Vehicles
             return true;
         }
 
-        public void SimulateEngine(float deltaTime, float load)
+        private float GetGearRpmFactor()
+        {
+            switch (gear)
+            {
+                case -1: return 85f;
+                case 1: return 90f;
+                case 2: return 60f;
+                case 3: return 43f;
+                case 4: return 33f;
+                case 5: return 27f;
+                case 6: return 23f;
+                default: return 0f;
+            }
+        }
+
+        public void SimulateEngine(
+            float deltaTime,
+            float load,
+            float speedKph)
         {
             if (!engineRunning)
             {
@@ -108,16 +125,32 @@ namespace REALDRIVE8D.Vehicles
                 return;
             }
 
-            float clutchLoad =
-                gear != 0 ? ClutchEngagement * 900f : 0f;
-
-            float targetRpm =
+            float freeEngineRpm =
                 idleRpm +
                 throttleInput * 6500f -
-                clutchLoad -
                 Mathf.Clamp01(load) * 1200f;
 
-            targetRpm = Mathf.Clamp(targetRpm, 0f, 7500f);
+            freeEngineRpm = Mathf.Clamp(
+                freeEngineRpm, 0f, 7500f);
+
+            float wheelDrivenRpm = 0f;
+
+            if (gear != 0)
+            {
+                wheelDrivenRpm =
+                    Mathf.Abs(speedKph) *
+                    GetGearRpmFactor();
+
+                wheelDrivenRpm = Mathf.Clamp(
+                    wheelDrivenRpm, 0f, 7500f);
+            }
+
+            float targetRpm = gear == 0
+                ? freeEngineRpm
+                : Mathf.Lerp(
+                    freeEngineRpm,
+                    wheelDrivenRpm,
+                    ClutchEngagement);
 
             engineRpm = Mathf.MoveTowards(
                 engineRpm,
@@ -125,7 +158,10 @@ namespace REALDRIVE8D.Vehicles
                 3500f * deltaTime
             );
 
+            // Only stall at very low speed when the clutch
+            // is engaged and the accelerator is released.
             if (gear != 0 &&
+                Mathf.Abs(speedKph) < 2.5f &&
                 ClutchEngagement > 0.9f &&
                 throttleInput < 0.08f &&
                 engineRpm < stallRpm)
