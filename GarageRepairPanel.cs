@@ -1,47 +1,82 @@
+
 using UnityEngine;
 using REALDRIVE8D.Vehicles;
 using REALDRIVE8D.Garage;
+using REALDRIVE8D.Economy;
 
 namespace REALDRIVE8D.UI
 {
     public class GarageRepairPanel : MonoBehaviour
     {
-        [SerializeField] private VehicleDamage activeVehicleDamage;
+        [Header("Automatic Vehicle Connection")]
+        [SerializeField]
+        private GarageVehicleDisplay showroomDisplay;
+
+        [Header("Optional Manual Connection")]
+        [SerializeField]
+        private VehicleDamage activeVehicleDamage;
+
+        private string message = "";
+        private float messageUntil;
+
+        private VehicleDamage GetActiveDamage()
+        {
+            if (showroomDisplay != null &&
+                showroomDisplay.ActiveVehicleDamage != null)
+                return showroomDisplay.ActiveVehicleDamage;
+
+            return activeVehicleDamage;
+        }
 
         private void OnGUI()
         {
-            GUILayout.BeginArea(new Rect(
-                20, Screen.height - 160,
-                Screen.width - 40, 140), "GARAGE REPAIR", GUI.skin.window);
+            GUILayout.BeginArea(
+                new Rect(20, Screen.height - 175,
+                    Screen.width - 40, 155),
+                "GARAGE REPAIR",
+                GUI.skin.window);
 
-            if (activeVehicleDamage == null)
+            VehicleDamage damage = GetActiveDamage();
+
+            if (damage == null)
             {
-                GUILayout.Label("Assign VehicleDamage in Inspector.");
+                GUILayout.Label("No vehicle damage component connected.");
             }
-            else if (!activeVehicleDamage.Damage.IsDamaged)
+            else if (!damage.Damage.IsDamaged)
             {
                 GUILayout.Label("Vehicle condition: EXCELLENT");
             }
             else
             {
-                GUILayout.Label("Vehicle is damaged.");
+                GUILayout.Label("Vehicle condition: DAMAGED");
                 GUILayout.Label("Full repair cost: 500 PC");
 
-                if (GUILayout.Button("REPAIR VEHICLE - 500 PC",
+                if (GUILayout.Button(
+                    "REPAIR VEHICLE - 500 PC",
                     GUILayout.Height(45)))
                 {
                     if (GarageService.TryPayRepair())
                     {
-                        activeVehicleDamage.RepairAll();
+                        damage.RepairAll();
+                        ShowMessage("Vehicle fully repaired!");
                     }
                     else
                     {
-                        Debug.Log("Not enough Prime Coins!");
+                        ShowMessage("Not enough Prime Coins!");
                     }
                 }
             }
 
+            if (Time.unscaledTime < messageUntil)
+                GUILayout.Label(message);
+
             GUILayout.EndArea();
+        }
+
+        private void ShowMessage(string text)
+        {
+            message = text;
+            messageUntil = Time.unscaledTime + 3f;
         }
     }
 }
