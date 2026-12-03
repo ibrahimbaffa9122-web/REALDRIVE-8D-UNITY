@@ -55,6 +55,18 @@ namespace REALDRIVE8D.Vehicles
                 UpdateVehicle();
         }
 
+private void Update()
+{
+    if (transmission == null) return;
+
+    float engineLoad = accelerator * (1f - clutch);
+
+    transmission.SimulateEngine(
+        Time.deltaTime,
+        engineLoad
+    );
+}
+
         private void UpdateVehicle()
         {
             if (vehicle == null || transmission == null)
