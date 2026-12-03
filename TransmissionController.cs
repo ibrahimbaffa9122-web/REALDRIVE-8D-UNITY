@@ -21,9 +21,7 @@ namespace REALDRIVE8D.Vehicles
 
         [Header("Engine")]
         [SerializeField] private float engineRpm;
-
         [SerializeField] private float idleRpm = 850f;
-
         [SerializeField] private float stallRpm = 650f;
 
         private bool ignitionOn;
@@ -70,7 +68,9 @@ namespace REALDRIVE8D.Vehicles
 
         public bool StartEngine()
         {
-            if (!ignitionOn || gear != 0 || clutchInput < 0.8f)
+            if (!ignitionOn ||
+                gear != 0 ||
+                clutchInput < 0.8f)
                 return false;
 
             engineRunning = true;
@@ -92,7 +92,8 @@ namespace REALDRIVE8D.Vehicles
             if (requestedGear < -1 || requestedGear > 6)
                 return false;
 
-            if (clutchInput < 0.65f)
+            // Require clutch fully pressed.
+            if (clutchInput < 0.8f)
                 return false;
 
             gear = requestedGear;
