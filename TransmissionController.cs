@@ -20,7 +20,11 @@ namespace REALDRIVE8D.Vehicles
         private float bitePoint = 0.55f;
 
         [Header("Engine")]
-        [SerializeField] private float engineRpm = 0f;
+        [SerializeField] private float engineRpm;
+
+        [SerializeField] private float idleRpm = 850f;
+
+        [SerializeField] private float stallRpm = 650f;
 
         private bool ignitionOn;
         private bool engineRunning;
@@ -66,13 +70,7 @@ namespace REALDRIVE8D.Vehicles
 
         public bool StartEngine()
         {
-            if (!ignitionOn)
-                return false;
-
-            if (gear != 0)
-                return false;
-
-            if (clutchInput < 0.8f)
+            if (!ignitionOn || gear != 0 || clutchInput < 0.8f)
                 return false;
 
             engineRunning = true;
@@ -109,20 +107,27 @@ namespace REALDRIVE8D.Vehicles
                 return;
             }
 
-            float targetRpm = 850f +
+            float clutchLoad =
+                gear != 0 ? ClutchEngagement * 900f : 0f;
+
+            float targetRpm =
+                idleRpm +
                 throttleInput * 6500f -
+                clutchLoad -
                 Mathf.Clamp01(load) * 1200f;
+
+            targetRpm = Mathf.Clamp(targetRpm, 0f, 7500f);
 
             engineRpm = Mathf.MoveTowards(
                 engineRpm,
-                Mathf.Clamp(targetRpm, 0f, 7500f),
+                targetRpm,
                 3500f * deltaTime
             );
 
             if (gear != 0 &&
                 ClutchEngagement > 0.9f &&
                 throttleInput < 0.08f &&
-                engineRpm < 650f)
+                engineRpm < stallRpm)
             {
                 engineRunning = false;
                 IsStalled = true;
