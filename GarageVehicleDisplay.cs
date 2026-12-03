@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using REALDRIVE8D.Garage;
+using REALDRIVE8D.Vehicles;
 
 namespace REALDRIVE8D.UI
 {
@@ -33,6 +34,8 @@ namespace REALDRIVE8D.UI
         private Transform displayPlatform;
         private GameObject currentVehicle;
         private string lastDisplayedId = "";
+
+        public VehicleDamage ActiveVehicleDamage { get; private set; }
 
         private void OnEnable()
         {
@@ -77,9 +80,7 @@ namespace REALDRIVE8D.UI
 
             VehiclePrefabEntry entry = vehiclePrefabs.Find(
                 item => item != null &&
-                string.Equals(
-                    item.vehicleId,
-                    selectedId,
+                string.Equals(item.vehicleId, selectedId,
                     StringComparison.OrdinalIgnoreCase));
 
             if (entry == null || entry.vehiclePrefab == null)
@@ -93,11 +94,13 @@ namespace REALDRIVE8D.UI
             if (currentVehicle != null)
                 Destroy(currentVehicle);
 
+            ActiveVehicleDamage = null;
+
             currentVehicle = Instantiate(
-                entry.vehiclePrefab,
-                displayPlatform);
+                entry.vehiclePrefab, displayPlatform);
 
             currentVehicle.name = selectedId + "_Showroom";
+
             currentVehicle.transform.localPosition =
                 Vector3.up * vehicleHeight;
 
@@ -106,6 +109,13 @@ namespace REALDRIVE8D.UI
 
             currentVehicle.transform.localScale =
                 Vector3.one * vehicleScale;
+
+            ActiveVehicleDamage =
+                currentVehicle.GetComponent<VehicleDamage>();
+
+            if (ActiveVehicleDamage == null)
+                ActiveVehicleDamage =
+                    currentVehicle.AddComponent<VehicleDamage>();
 
             if (showroomCamera != null)
                 showroomCamera.SetTarget(currentVehicle.transform);
