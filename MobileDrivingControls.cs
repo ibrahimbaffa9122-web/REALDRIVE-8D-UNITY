@@ -22,8 +22,6 @@ namespace REALDRIVE8D.Vehicles
         [SerializeField, Range(0f, 1f)]
         private float clutch = 1f;
 
-        private bool handbrake;
-
         public void SetSteering(float value)
         {
             steering = Mathf.Clamp(value, -1f, 1f);
@@ -56,17 +54,43 @@ namespace REALDRIVE8D.Vehicles
             UpdateVehicle();
         }
 
+        public void SetIgnition(bool on)
+        {
+            if (transmission != null)
+                transmission.SetIgnition(on);
+
+            UpdateVehicle();
+        }
+
+        public bool StartEngine()
+        {
+            if (transmission == null)
+                return false;
+
+            bool started = transmission.StartEngine();
+            UpdateVehicle();
+
+            return started;
+        }
+
+        public void StopEngine()
+        {
+            if (transmission != null)
+                transmission.StopEngine();
+
+            UpdateVehicle();
+        }
+
         public void SetHandbrake(bool active)
         {
-            handbrake = active;
-
             if (vehicle != null)
                 vehicle.SetHandbrake(active);
         }
 
         public void SelectGear(int gear)
         {
-            if (transmission == null) return;
+            if (transmission == null)
+                return;
 
             if (transmission.SelectGear(gear))
                 UpdateVehicle();
@@ -74,10 +98,11 @@ namespace REALDRIVE8D.Vehicles
 
         private void Update()
         {
-            if (transmission == null) return;
+            if (transmission == null)
+                return;
 
-            float engineLoad = accelerator *
-                               transmission.ClutchEngagement;
+            float engineLoad =
+                accelerator * transmission.ClutchEngagement;
 
             transmission.SimulateEngine(
                 Time.deltaTime,
@@ -96,7 +121,7 @@ namespace REALDRIVE8D.Vehicles
             vehicle.SetBrakeInput(brake);
 
             bool inGear = transmission.Gear != 0;
-            bool engineRunning = !transmission.IsStalled;
+            bool engineRunning = transmission.IsEngineRunning;
 
             float clutchEngagement =
                 transmission.ClutchEngagement;
