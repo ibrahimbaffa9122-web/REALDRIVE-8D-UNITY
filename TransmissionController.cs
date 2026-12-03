@@ -24,6 +24,9 @@ namespace REALDRIVE8D.Vehicles
         [SerializeField] private float idleRpm = 850f;
         [SerializeField] private float stallRpm = 650f;
 
+        [Header("Gear Safety")]
+        [SerializeField] private float reverseShiftSpeedLimit = 2f;
+
         private bool ignitionOn;
         private bool engineRunning;
 
@@ -87,12 +90,18 @@ namespace REALDRIVE8D.Vehicles
             engineRpm = 0f;
         }
 
-        public bool SelectGear(int requestedGear)
+        public bool SelectGear(int requestedGear, float speedKph)
         {
             if (requestedGear < -1 || requestedGear > 6)
                 return false;
 
+            // Clutch must be fully pressed for every gear change.
             if (clutchInput < 0.8f)
+                return false;
+
+            // Reverse is only allowed when almost stopped.
+            if (requestedGear == -1 &&
+                Mathf.Abs(speedKph) > reverseShiftSpeedLimit)
                 return false;
 
             gear = requestedGear;
@@ -158,8 +167,6 @@ namespace REALDRIVE8D.Vehicles
                 3500f * deltaTime
             );
 
-            // Only stall at very low speed when the clutch
-            // is engaged and the accelerator is released.
             if (gear != 0 &&
                 Mathf.Abs(speedKph) < 2.5f &&
                 ClutchEngagement > 0.9f &&
