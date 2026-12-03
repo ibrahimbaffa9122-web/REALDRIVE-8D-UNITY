@@ -76,13 +76,13 @@ private void Update()
             vehicle.SetBrakeInput(brake);
 
             bool inGear = transmission.Gear != 0;
-            bool clutchReleased = clutch < 0.95f;
+bool clutchReleased = clutch < 0.95f;
+bool engineRunning = !transmission.IsStalled;
 
-            float usableThrottle =
-                inGear && clutchReleased
-                ? accelerator * (1f - clutch)
-                : 0f;
-
+float usableThrottle =
+    inGear && clutchReleased && engineRunning
+    ? accelerator * (1f - clutch)
+    : 0f;
             vehicle.SetThrottleInput(usableThrottle);
             vehicle.SetReverse(transmission.Gear == -1);
         }
