@@ -30,6 +30,7 @@ namespace REALDRIVE8D.Vehicles
         private void Awake()
         {
             audioSource = GetComponent<AudioSource>();
+
             audioSource.playOnAwake = false;
             audioSource.loop = false;
             audioSource.spatialBlend = 1f;
@@ -57,10 +58,10 @@ namespace REALDRIVE8D.Vehicles
 
         private void StartEngineAudio()
         {
-            starterPlaying = true;
-
             if (starterSound != null)
             {
+                starterPlaying = true;
+                audioSource.Stop();
                 audioSource.clip = starterSound;
                 audioSource.loop = false;
                 audioSource.pitch = 1f;
@@ -68,6 +69,7 @@ namespace REALDRIVE8D.Vehicles
             }
             else
             {
+                starterPlaying = false;
                 PlayIdleSound();
             }
         }
@@ -75,18 +77,14 @@ namespace REALDRIVE8D.Vehicles
         private void StopEngineAudio()
         {
             starterPlaying = false;
+            audioSource.Stop();
 
             if (shutdownSound != null)
             {
-                audioSource.Stop();
                 audioSource.clip = shutdownSound;
                 audioSource.loop = false;
                 audioSource.pitch = 1f;
                 audioSource.Play();
-            }
-            else
-            {
-                audioSource.Stop();
             }
         }
 
@@ -99,7 +97,6 @@ namespace REALDRIVE8D.Vehicles
 
                 starterPlaying = false;
                 PlayIdleSound();
-                return;
             }
 
             AudioClip targetClip =
@@ -108,7 +105,8 @@ namespace REALDRIVE8D.Vehicles
                 ? accelerationSound
                 : idleSound;
 
-            if (targetClip != null && audioSource.clip != targetClip)
+            if (targetClip != null &&
+                audioSource.clip != targetClip)
             {
                 audioSource.Stop();
                 audioSource.clip = targetClip;
