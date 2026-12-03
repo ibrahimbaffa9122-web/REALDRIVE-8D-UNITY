@@ -26,42 +26,48 @@ namespace REALDRIVE8D.Vehicles
 
         private void UpdateSpeed()
         {
-            if (vehicle == null || speedText == null) return;
+            if (speedText == null || vehicle == null)
+                return;
 
-            speedText.text = Mathf.RoundToInt(vehicle.SpeedKph)
-                .ToString("000") + " KM/H";
+            speedText.text =
+                Mathf.RoundToInt(vehicle.SpeedKph) + " KM/H";
         }
 
         private void UpdateRPM()
         {
-            if (transmission == null || rpmText == null) return;
+            if (rpmText == null || transmission == null)
+                return;
 
-            rpmText.text = Mathf.RoundToInt(transmission.EngineRpm)
-                .ToString("0000") + " RPM";
+            rpmText.text =
+                Mathf.RoundToInt(transmission.EngineRpm) + " RPM";
         }
 
         private void UpdateGear()
         {
-            if (transmission == null || gearText == null) return;
+            if (gearText == null || transmission == null)
+                return;
 
-            int gear = transmission.Gear;
-
-            if (gear == -1)
+            if (transmission.Gear == -1)
                 gearText.text = "R";
-            else if (gear == 0)
+            else if (transmission.Gear == 0)
                 gearText.text = "N";
             else
-                gearText.text = gear.ToString();
+                gearText.text = transmission.Gear.ToString();
         }
 
         private void UpdateEngineStatus()
         {
-            if (transmission == null || engineStatusText == null)
+            if (engineStatusText == null || transmission == null)
                 return;
 
-            engineStatusText.text = transmission.IsStalled
-                ? "ENGINE STALLED"
-                : "ENGINE ON";
+            if (transmission.IsStalled)
+                engineStatusText.text = "ENGINE STALLED";
+            else if (transmission.IsEngineRunning)
+                engineStatusText.text = "ENGINE RUNNING";
+            else if (transmission.IgnitionOn)
+                engineStatusText.text = "IGNITION ON";
+            else
+                engineStatusText.text = "ENGINE OFF";
         }
     }
 }
