@@ -22,6 +22,12 @@ namespace REALDRIVE8D.Vehicles
         [SerializeField, Range(0f, 1f)]
         private float clutch = 1f;
 
+        public bool IsEngineRunning()
+        {
+            return transmission != null &&
+                   transmission.IsEngineRunning;
+        }
+
         public void SetSteering(float value)
         {
             steering = Mathf.Clamp(value, -1f, 1f);
