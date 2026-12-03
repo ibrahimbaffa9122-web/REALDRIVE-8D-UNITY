@@ -80,8 +80,8 @@ bool clutchReleased = clutch < 0.95f;
 bool engineRunning = !transmission.IsStalled;
 
 float usableThrottle =
-    inGear && clutchReleased && engineRunning
-    ? accelerator * (1f - clutch)
+    inGear && engineRunning
+    ? accelerator * transmission.ClutchEngagement
     : 0f;
             vehicle.SetThrottleInput(usableThrottle);
             vehicle.SetReverse(transmission.Gear == -1);
