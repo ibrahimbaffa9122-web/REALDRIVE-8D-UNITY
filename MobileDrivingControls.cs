@@ -28,6 +28,18 @@ namespace REALDRIVE8D.Vehicles
                    transmission.IsEngineRunning;
         }
 
+        public bool IsEngineStalled()
+        {
+            return transmission != null &&
+                   transmission.IsStalled;
+        }
+
+        public bool IsIgnitionOn()
+        {
+            return transmission != null &&
+                   transmission.IgnitionOn;
+        }
+
         public void SetSteering(float value)
         {
             steering = Mathf.Clamp(value, -1f, 1f);
