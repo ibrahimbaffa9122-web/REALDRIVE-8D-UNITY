@@ -122,9 +122,13 @@ namespace REALDRIVE8D.Vehicles
             float engineLoad =
                 accelerator * transmission.ClutchEngagement;
 
+            float currentSpeed =
+                vehicle != null ? vehicle.SpeedKph : 0f;
+
             transmission.SimulateEngine(
                 Time.deltaTime,
-                engineLoad
+                engineLoad,
+                currentSpeed
             );
 
             UpdateVehicle();
