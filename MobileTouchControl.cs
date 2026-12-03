@@ -15,11 +15,13 @@ namespace REALDRIVE8D.Vehicles
             Brake,
             Clutch,
             Handbrake,
-            SteeringWheel
+            SteeringWheel,
+            EngineButton
         }
 
         [Header("Control Setup")]
         [SerializeField] private MobileDrivingControls controls;
+        [SerializeField] private EngineIgnitionButtons engineIgnition;
         [SerializeField] private ControlType controlType;
 
         private RectTransform rectTransform;
@@ -31,6 +33,14 @@ namespace REALDRIVE8D.Vehicles
 
         public void OnPointerDown(PointerEventData eventData)
         {
+            if (controlType == ControlType.EngineButton)
+            {
+                if (engineIgnition != null)
+                    engineIgnition.ToggleEngine();
+
+                return;
+            }
+
             if (controls == null) return;
 
             switch (controlType)
@@ -93,7 +103,8 @@ namespace REALDRIVE8D.Vehicles
 
         private void UpdateSteering(PointerEventData eventData)
         {
-            if (rectTransform == null || controls == null) return;
+            if (rectTransform == null || controls == null)
+                return;
 
             RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 rectTransform,
