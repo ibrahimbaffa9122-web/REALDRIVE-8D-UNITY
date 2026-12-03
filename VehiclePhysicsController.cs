@@ -17,6 +17,7 @@ namespace REALDRIVE8D.Vehicles
         [Header("Driving Settings")]
         [SerializeField] private float motorTorque = 2200f;
         [SerializeField] private float brakeTorque = 3500f;
+        [SerializeField] private float engineBrakingTorque = 450f;
         [SerializeField] private float maxSteerAngle = 30f;
         [SerializeField] private float maxSpeedKph = 180f;
         [SerializeField] private float handbrakeTorque = 6000f;
@@ -30,6 +31,8 @@ namespace REALDRIVE8D.Vehicles
         private float steeringInput;
         private float throttleInput;
         private float brakeInput;
+        private float engineBrakingInput;
+
         private bool handbrake;
         private bool reverse;
 
@@ -52,11 +55,14 @@ namespace REALDRIVE8D.Vehicles
         private void ApplySteering()
         {
             float speedFactor = Mathf.Clamp01(
-                1f - SpeedKph / (maxSpeedKph * 1.2f));
+                1f - SpeedKph / (maxSpeedKph * 1.2f)
+            );
 
             float angle = steeringInput *
                           maxSteerAngle *
                           Mathf.Lerp(0.4f, 1f, speedFactor);
+
+            if (steeringWheels == null) return;
 
             foreach (WheelCollider wheel in steeringWheels)
             {
@@ -74,6 +80,8 @@ namespace REALDRIVE8D.Vehicles
             if (reverse)
                 torque = -torque;
 
+            if (driveWheels == null) return;
+
             foreach (WheelCollider wheel in driveWheels)
             {
                 if (wheel != null)
@@ -83,14 +91,29 @@ namespace REALDRIVE8D.Vehicles
 
         private void ApplyBrakes()
         {
+            if (allWheels == null) return;
+
             foreach (WheelCollider wheel in allWheels)
             {
                 if (wheel == null) continue;
 
                 wheel.brakeTorque = brakeInput * brakeTorque;
 
-                if (handbrake && wheel.transform.localPosition.z < 0f)
+                if (handbrake &&
+                    wheel.transform.localPosition.z < 0f)
+                {
                     wheel.brakeTorque = handbrakeTorque;
+                }
+            }
+
+            if (driveWheels == null) return;
+
+            foreach (WheelCollider wheel in driveWheels)
+            {
+                if (wheel == null) continue;
+
+                wheel.brakeTorque +=
+                    engineBrakingInput * engineBrakingTorque;
             }
         }
 
@@ -109,6 +132,11 @@ namespace REALDRIVE8D.Vehicles
             brakeInput = Mathf.Clamp01(value);
         }
 
+        public void SetEngineBraking(float value)
+        {
+            engineBrakingInput = Mathf.Clamp01(value);
+        }
+
         public void SetHandbrake(bool active)
         {
             handbrake = active;
@@ -121,6 +149,9 @@ namespace REALDRIVE8D.Vehicles
 
         private void LateUpdate()
         {
+            if (allWheels == null || wheelMeshes == null)
+                return;
+
             int count = Mathf.Min(
                 allWheels.Length,
                 wheelMeshes.Length
