@@ -110,7 +110,10 @@ namespace REALDRIVE8D.Vehicles
             if (transmission == null)
                 return;
 
-            if (transmission.SelectGear(gear))
+            float currentSpeed =
+                vehicle != null ? vehicle.SpeedKph : 0f;
+
+            if (transmission.SelectGear(gear, currentSpeed))
                 UpdateVehicle();
         }
 
